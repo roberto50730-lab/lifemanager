@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="Organiza tus tareas y finanzas personales desde un solo lugar.">
+  <title>LIFEMANAGER — Tu vida en equilibrio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="auth-shell" id="auth-shell">
+    <div class="auth-brand"><span class="brand-mark">L<span>·</span></span><span class="brand-name">life<span>manager</span></span></div>
+    <section class="auth-card">
+      <div class="auth-heading"><div class="eyebrow">TU ESPACIO PERSONAL</div><h1 id="auth-title">Qué bueno verte.</h1><p id="auth-description">Inicia sesión para continuar con tu día.</p></div>
+      <div id="auth-config-warning" class="auth-message auth-message-error hidden" role="alert"></div>
+      <div id="auth-feedback" class="auth-message hidden" role="status" aria-live="polite"></div>
+      <form id="login-form" class="auth-form">
+        <label for="login-email">Correo electrónico<input id="login-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="login-password">Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <button class="button button-primary auth-submit" type="submit">Iniciar sesión</button>
+        <button class="auth-text-button" type="button" data-auth-mode="forgot">¿Olvidaste tu contraseña?</button>
+      </form>
+      <form id="signup-form" class="auth-form hidden">
+        <label for="signup-email">Correo electrónico<input id="signup-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="signup-password">Contraseña<input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label for="signup-confirm-password">Confirmar contraseña<input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="button button-primary auth-submit" type="submit">Crear cuenta</button>
+      </form>
+      <form id="forgot-form" class="auth-form hidden">
+        <label for="forgot-email">Correo electrónico<input id="forgot-email" name="email" type="email" autocomplete="email" required></label>
+        <button class="button button-primary auth-submit" type="submit">Enviar enlace de recuperación</button>
+        <button class="auth-text-button" type="button" data-auth-mode="login">Volver a iniciar sesión</button>
+      </form>
+      <form id="recovery-form" class="auth-form hidden">
+        <label for="recovery-password">Nueva contraseña<input id="recovery-password" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label for="recovery-confirm-password">Confirmar contraseña<input id="recovery-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="button button-primary auth-submit" type="submit">Guardar contraseña nueva</button>
+      </form>
+      <div class="auth-footer" id="auth-footer">¿Aún no tienes cuenta? <button class="auth-text-button" type="button" data-auth-mode="signup">Crear cuenta</button></div>
+    </section>
+    <p class="auth-caption">Organiza tus tareas y tus finanzas, a tu ritmo.</p>
+  </main>
+
+  <div class="app-shell hidden" id="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="LIFEMANAGER inicio">
+        <span class="brand-mark">L<span>·</span></span><span class="brand-name">life<span>manager</span></span>
+      </a>
+      <div class="workspace-label">ESPACIO DE TRABAJO</div>
+      <nav class="nav-list" aria-label="Navegación principal">
+        <a class="nav-link active" href="#dashboard" data-view="dashboard"><span class="nav-icon">◫</span>Resumen</a>
+        <a class="nav-link" href="#tasks" data-view="tasks"><span class="nav-icon">☑</span>Tareas<span class="nav-count" id="nav-task-count">0</span></a>
+        <a class="nav-link" href="#finances" data-view="finances"><span class="nav-icon">↗</span>Finanzas</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-spark">✳</span><strong>Un paso a la vez.</strong><p>Lo que organizas, crece.</p></div>
+        <div class="profile"><div class="avatar">LM</div><div class="profile-copy"><strong>Mi espacio</strong><small id="profile-email">Cuenta LifeManager</small></div></div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumb">Mi espacio <span>/</span> <strong id="breadcrumb-current">Resumen</strong></div>
+        <div class="topbar-right"><span class="today-label" id="today-label"></span><span class="sync-status" id="sync-status" role="status">Conectando…</span><button class="icon-button" id="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema">◐</button><div class="avatar avatar-small" title="Cuenta">LM</div><button class="button button-quiet signout-button" id="sign-out">Cerrar sesión</button></div>
+      </header>
+      <div class="content-wrap">
+        <section class="view" id="dashboard-view">
+          <div class="page-heading"><div><div class="eyebrow">TU ESPACIO PERSONAL</div><h1 id="greeting">Buen día 👋</h1><p class="page-subtitle">Un poco de claridad para todo lo que tienes en marcha.</p></div><button class="button button-primary" id="quick-add"><span>＋</span> Nueva tarea</button></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Tareas pendientes</span><span class="stat-icon icon-violet">☑</span></div><div class="stat-value" id="stat-pending">0</div><div class="stat-foot"><span class="dot dot-violet"></span><span id="stat-completed-copy">0 completadas</span><span class="stat-foot-end">en total</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Ingresos del período</span><span class="stat-icon icon-green">↘</span></div><div class="stat-value" id="stat-income">$0.00</div><div class="stat-foot"><span class="dot dot-green"></span>Ingresos registrados<span class="stat-foot-end" id="stat-income-count">0 movimientos</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Gastos del período</span><span class="stat-icon icon-amber">↗</span></div><div class="stat-value" id="stat-expense">$0.00</div><div class="stat-foot"><span class="dot dot-amber"></span>Gastos registrados<span class="stat-foot-end" id="stat-expense-count">0 movimientos</span></div></article>
+            <article class="stat-card balance-card"><div class="stat-top"><span>Balance neto</span><span class="stat-icon icon-blue">◈</span></div><div class="stat-value" id="stat-balance">$0.00</div><div class="stat-foot"><span class="dot dot-blue"></span><span>Ingresos menos gastos</span></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel chart-panel"><div class="panel-heading"><div><h2>Flujo de dinero</h2><p>Ingresos y gastos por mes</p></div><select class="select compact-select" id="dashboard-period" aria-label="Período del gráfico"><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option></select></div><div class="chart-legend"><span><i class="legend-dot income-dot"></i>Ingresos</span><span><i class="legend-dot expense-dot"></i>Gastos</span></div><div class="chart-wrap"><canvas id="finance-chart" aria-label="Gráfico de ingresos y gastos por mes"></canvas></div></section>
+            <section class="panel tasks-panel"><div class="panel-heading"><div><h2>Enfoque de hoy</h2><p>Tus siguientes pasos</p></div><a href="#tasks" class="text-link">Ver todas <span>→</span></a></div><div id="dashboard-task-list" class="mini-task-list"></div></section>
+            <section class="panel activity-panel"><div class="panel-heading"><div><h2>Actividad reciente</h2><p>Lo último que has registrado</p></div></div><div id="activity-list" class="activity-list"></div></section>
+            <section class="panel overview-panel"><div class="panel-heading"><div><h2>Tu progreso</h2><p>Pequeños avances, grandes resultados</p></div></div><div class="progress-summary"><div class="progress-ring" id="progress-ring"><div><strong id="progress-percent">0%</strong><small>completado</small></div></div><div class="progress-details"><div><span class="dot dot-violet"></span>Pendientes<strong id="progress-pending">0</strong></div><div><span class="dot dot-green"></span>Completadas<strong id="progress-completed">0</strong></div><div><span class="dot dot-amber"></span>Vencidas<strong id="progress-overdue">0</strong></div></div></div></section>
+          </div>
+        </section>
+        <section class="view hidden" id="tasks-view">
+          <div class="page-heading"><div><div class="eyebrow">ORGANIZA TU TIEMPO</div><h1>Mis tareas</h1><p class="page-subtitle">Prioriza lo importante y celebra cada avance.</p></div><button class="button button-primary" id="add-task"><span>＋</span> Nueva tarea</button></div>
+          <div class="task-toolbar"><div class="filter-tabs" id="task-status-filters"><button class="filter-tab active" data-filter="all">Todas <span id="filter-all-count">0</span></button><button class="filter-tab" data-filter="pending">Pendientes <span id="filter-pending-count">0</span></button><button class="filter-tab" data-filter="completed">Completadas <span id="filter-completed-count">0</span></button></div><div class="toolbar-controls"><select id="priority-filter" class="select"><option value="all">Todas las prioridades</option><option value="high">Prioridad alta</option><option value="medium">Prioridad media</option><option value="low">Prioridad baja</option></select><select id="task-sort" class="select"><option value="date">Por fecha límite</option><option value="newest">Más recientes</option><option value="priority">Por prioridad</option></select></div></div>
+          <div id="task-list" class="task-list"></div>
+        </section>
+        <section class="view hidden" id="finances-view">
+          <div class="page-heading"><div><div class="eyebrow">CUIDA DE TU TRANQUILIDAD</div><h1>Mis finanzas</h1><p class="page-subtitle">Entiende tus movimientos y toma decisiones con claridad.</p></div><button class="button button-primary" id="add-transaction"><span>＋</span> Registrar movimiento</button></div>
+          <div class="finance-period-row"><label for="finance-period">Período de consulta</label><select class="select" id="finance-period"><option value="month">Este mes</option><option value="last-month">Mes anterior</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option><option value="all">Todo el historial</option></select></div>
+          <div class="stats-grid finance-stats"><article class="stat-card"><div class="stat-top"><span>Ingresos</span><span class="stat-icon icon-green">↘</span></div><div class="stat-value" id="finance-income">$0.00</div><div class="stat-foot"><span class="dot dot-green"></span>En el período seleccionado</div></article><article class="stat-card"><div class="stat-top"><span>Gastos</span><span class="stat-icon icon-amber">↗</span></div><div class="stat-value" id="finance-expense">$0.00</div><div class="stat-foot"><span class="dot dot-amber"></span>En el período seleccionado</div></article><article class="stat-card balance-card"><div class="stat-top"><span>Balance</span><span class="stat-icon icon-blue">◈</span></div><div class="stat-value" id="finance-balance">$0.00</div><div class="stat-foot"><span class="dot dot-blue"></span>Resultado del período</div></article></div>
+          <section class="panel transactions-panel"><div class="panel-heading"><div><h2>Historial de movimientos</h2><p id="transaction-subtitle">Tus ingresos y gastos registrados</p></div><div class="transaction-filters"><select id="transaction-type-filter" class="select"><option value="all">Todos los tipos</option><option value="income">Ingresos</option><option value="expense">Gastos</option></select><select id="transaction-category-filter" class="select"><option value="all">Todas las categorías</option></select></div></div><div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Movimiento</th><th>Categoría</th><th>Fecha</th><th class="align-right">Cantidad</th><th></th></tr></thead><tbody id="transaction-list"></tbody></table></div><div id="transaction-empty" class="empty-state hidden"><span class="empty-icon">◈</span><strong>Aún no hay movimientos</strong><p>Registra tu primer ingreso o gasto para comenzar.</p></div></section>
+        </section>
+      </div>
+      <footer class="footer"><span>LIFEMANAGER</span><span>Tus pequeños hábitos construyen una vida más clara.</span></footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modal-backdrop" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-heading"><div><div class="eyebrow" id="modal-eyebrow">NUEVO REGISTRO</div><h2 id="modal-title">Nueva tarea</h2></div><button class="icon-button close-modal" id="close-modal" aria-label="Cerrar">×</button></div><form id="task-form" class="form hidden" novalidate><label for="task-title">¿Qué necesitas hacer?<input id="task-title" name="title" maxlength="100" placeholder="Ej. Preparar presentación del proyecto" required></label><div class="form-row"><label for="task-priority">Prioridad<select id="task-priority" name="priority"><option value="medium">Media</option><option value="high">Alta</option><option value="low">Baja</option></select></label><label for="task-due">Fecha límite<input id="task-due" name="dueDate" type="date"></label></div><div class="form-actions"><button type="button" class="button button-quiet close-modal">Cancelar</button><button type="submit" class="button button-primary">Guardar tarea</button></div></form><form id="transaction-form" class="form hidden" novalidate><div class="type-toggle"><label><input type="radio" name="type" value="income" checked><span>↘ Ingreso</span></label><label><input type="radio" name="type" value="expense"><span>↗ Gasto</span></label></div><label for="transaction-title">Descripción<input id="transaction-title" name="title" maxlength="80" placeholder="Ej. Compra del supermercado" required></label><div class="form-row"><label for="transaction-amount">Cantidad<input id="transaction-amount" name="amount" type="number" min="0.01" max="999999999" step="0.01" placeholder="0.00" required></label><label for="transaction-date">Fecha<input id="transaction-date" name="date" type="date" required></label></div><label for="transaction-category">Categoría<select id="transaction-category" name="category" required></select></label><div class="form-actions"><button type="button" class="button button-quiet close-modal">Cancelar</button><button type="submit" class="button button-primary">Guardar movimiento</button></div></form></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop hidden" id="migration-backdrop" role="presentation"><section class="modal migration-modal" role="dialog" aria-modal="true" aria-labelledby="migration-title"><div class="eyebrow">IMPORTACIÓN LOCAL</div><h2 id="migration-title">¿Quieres copiar tus datos a esta cuenta?</h2><p id="migration-description">Hay datos guardados en este navegador que todavía no están asociados a una cuenta. Se copiarán a la cuenta que inició sesión y el respaldo original se conservará.</p><div id="migration-counts" class="migration-counts"></div><div class="form-actions"><button class="button button-quiet" id="migration-later" type="button">Ahora no</button><button class="button button-primary" id="migration-confirm" type="button">Copiar a mi cuenta</button></div></section></div>
+</body>
+</html>
