@@ -1,49 +1,66 @@
 # LIFEMANAGER
 
-Aplicación web personal para organizar tareas y controlar ingresos y gastos. Usa HTML, CSS, JavaScript y Supabase Auth/Data API. No requiere framework ni proceso de compilación.
+LifeManager reúne en un solo espacio la organización de tareas y el seguimiento de finanzas personales. El panel presenta actividad, progreso, ingresos, gastos y balance, con una interfaz adaptable a computadora, tablet y celular.
 
-## Configuración de Supabase
+## Funcionalidades
 
-1. `supabase-config.js` contiene la URL del proyecto y la clave pública publishable/anon. Nunca pongas una clave `service_role` o `secret` en la aplicación.
-2. En Authentication → URL Configuration, registra la URL del sitio y la URL que uses durante desarrollo como redirecciones permitidas para confirmación de correo y recuperación de contraseña.
-3. En la configuración de Auth, permite nuevos registros por correo y contraseña.
-4. Comprueba que estén disponibles las tablas `public.tasks`, `public.transactions` y `public.user_settings` con RLS y políticas por `auth.uid()`.
+- Crear, editar, completar y eliminar tareas; asignar prioridad, fecha límite y aplicar filtros.
+- Registrar ingresos y gastos con categoría y fecha; editar, eliminar y filtrar movimientos por período.
+- Consultar balance, actividad reciente y gráficos mensuales.
+- Iniciar sesión, crear cuentas con correo y contraseña, cerrar sesión y recuperar la contraseña mediante Supabase Auth.
+- Sincronizar datos y preferencia de tema por usuario usando Supabase y políticas RLS.
+- Mantener una copia local por cuenta y una cola de cambios pendientes para reintentar operaciones cuando vuelve la conexión.
+- Importar de forma confirmada datos guardados por una versión anterior. Las claves originales de `localStorage` se conservan.
 
-La biblioteca `@supabase/supabase-js` v2 se carga desde jsDelivr en `index.html`. La aplicación necesita conexión a internet para cargarla y comunicarse con Supabase. Si el CDN o el proyecto no están disponibles, se muestran mensajes de conexión y los datos pendientes permanecen en la copia local por usuario.
+## Tecnologías
 
-## Registro abierto
+- HTML5, CSS3 y JavaScript sin framework ni proceso de compilación.
+- Supabase Auth y Supabase Data API para autenticación y almacenamiento por cuenta.
+- `localStorage` para la sesión de Supabase, preferencias y respaldo local de la aplicación.
+- Canvas 2D para el gráfico de ingresos y gastos.
+- `@supabase/supabase-js` v2 desde jsDelivr; las fuentes tipográficas se cargan desde Google Fonts.
 
-El formulario permite crear una cuenta con correo electrónico y contraseña y llama a Supabase Auth sin códigos ni metadata de invitación. Supabase todavía tiene configurado el trigger `require_signup_invitation`, que exige un código para crear usuarios. Mientras ese trigger siga activo, el servidor puede rechazar los nuevos registros. Para que el registro abierto funcione realmente, el administrador del proyecto debe desactivar o sustituir esa restricción desde Supabase. Esta aplicación no modifica el trigger ni la base de datos.
+La clave de Supabase incluida en `supabase-config.js` es la clave pública publishable. Se entrega al navegador y no es una clave secreta. La seguridad de los datos depende de las políticas RLS. No se debe poner una clave `service_role` o secret en el cliente.
 
-## Ejecutar localmente
+## Requisitos previos
 
-Para usar Auth y los enlaces de confirmación, inicia un servidor local desde esta carpeta:
+- Un proyecto Supabase con las tablas `public.tasks`, `public.transactions` y `public.user_settings` y sus políticas RLS por `auth.uid()`.
+- Auth por correo y contraseña habilitado.
+- Las URL de desarrollo y producción añadidas a la lista de redirecciones permitidas de Supabase Auth para confirmación y recuperación de contraseña.
+- Node.js solo si se usa el servidor local `npx serve`.
+
+### Estado del registro abierto
+
+El formulario envía correo y contraseña sin código de invitación. Sin embargo, el proyecto Supabase todavía tiene el trigger `require_signup_invitation`, que exige una invitación al crear usuarios. Mientras esa restricción siga activa, Supabase puede rechazar los registros nuevos. El trigger debe retirarse o cambiarse desde el proyecto Supabase antes de que el registro abierto funcione; este repositorio no hace cambios en la base de datos.
+
+## Ejecución local
+
+Desde la raíz del proyecto, inicia un servidor estático:
 
 ```bash
 npx serve .
 ```
 
-Usa la dirección que imprima el comando y agrégala a las redirecciones permitidas de Supabase. Abrir el HTML directamente con `file://` puede impedir el flujo de Auth.
+Abre la dirección local que indique el comando y añádela a las redirecciones permitidas en Supabase Auth. Para los flujos de correo y Auth, usa un servidor HTTP en vez de abrir el archivo directamente con `file://`.
 
-## Funciones
+## Despliegue estático en Vercel
 
-- Registro con correo y contraseña, inicio y cierre de sesión, recuperación de contraseña.
-- Tareas con prioridad, fecha límite, estado, filtros y orden.
-- Ingresos y gastos con categorías, filtros por período e historial.
-- Resumen, balance y gráfico mensual.
-- Tema claro y oscuro guardado por cuenta.
-- Diseño adaptable a computadora, tablet y celular.
+El punto de entrada es el `index.html` de la raíz y no se necesita compilación. En Vercel, usa el preset **Other**, deja vacío el comando de build y publica la raíz del proyecto. Después añade el dominio de producción de Vercel a las redirecciones permitidas de Supabase Auth.
 
-## Datos y migración
+## Estructura del proyecto
 
-Los registros remotos se consultan con la sesión actual y las políticas RLS. La copia local nueva y la cola de cambios pendientes usan claves distintas por ID de usuario. Al cambiar de cuenta, el panel anterior se oculta antes de consultar los datos nuevos.
+- `index.html`: vistas de autenticación y aplicación; carga los scripts del cliente.
+- `styles.css`: diseño, temas y adaptación a pantallas pequeñas.
+- `app.js`: autenticación, operaciones de tareas y finanzas, filtros, almacenamiento local y sincronización.
+- `supabase-config.js`: URL del proyecto y clave pública publishable.
+- `supabase/schema.sql`: definición SQL de tablas, permisos y políticas RLS; la aplicación no lo ejecuta.
+- `.gitignore`: excluye archivos `.env`, dependencias, configuración local de Vercel y temporales comunes.
 
-En el primer acceso se puede importar el antiguo contenido de `lifemanager-data-v1` y `lifemanager-theme` a la cuenta actual. La aplicación no borra ni sobrescribe esas claves originales. La importación usa `upsert` con `(user_id, id)`, por lo que puede reintentarse si se corta la conexión. Los cambios hechos sin conexión se conservan en una cola local por cuenta y se reintentan al volver la conexión.
+## Créditos
 
-## Archivos
+- **Desarrollador:** Roberto Torres.
+- **Herramientas de asistencia:** OpenAI Codex y Claude (Anthropic).
 
-- `index.html`: vistas de acceso y aplicación; carga el cliente Supabase desde CDN.
-- `styles.css`: diseño actual, estilos de autenticación y estados de sincronización.
-- `app.js`: autenticación, funciones existentes, separación por cuenta y cola de sincronización.
-- `supabase-config.js`: URL y marcador para la clave pública del proyecto.
-- `supabase/schema.sql`: esquema ya preparado. La integración no lo modifica ni lo ejecuta.
+## Licencia
+
+No se especifica una licencia en este repositorio. Añade una antes de indicar permisos de reutilización o redistribución.
